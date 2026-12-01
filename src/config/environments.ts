@@ -24,7 +24,7 @@ export const ENVIRONMENTS: Record<Environment, EnvironmentConfig> = {
         siteId: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_PROD_SITE_ID,
     },
     local: {
-        apiBaseUrl: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_API_BASE_URL || 'http://localhost:8082',
+        apiBaseUrl: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_API_BASE_URL || 'http://127.0.0.1:8082',
         scriptSrc: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_SCRIPT_SRC || 'http://localhost:5173/dist/journey-predictor-widget.umd.js',
         siteId: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_SITE_ID,
         wsKey: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_WS_KEY,

@@ -23,7 +23,6 @@ import PreLoader from "@/components/Common/PreLoader";
 import EnvBadge from "@/components/EnvBadge";
 import { getEnvironmentConfig } from "@/config/environments";
 import { getConsentConfig } from "@/config/consent";
-import { getTrackUrl } from "@/config/trackApi";
 import { consentLoaderBootstrapScript } from "@/config/consentLoaderBootstrap";
 
 declare global {
@@ -36,7 +35,6 @@ const BehavoraScript = () => {
   const { currentEnvironment } = useEnvironment();
   const envConfig = getEnvironmentConfig(currentEnvironment);
   const consentConfig = getConsentConfig();
-  const trackUrl = getTrackUrl();
   const [consentReady, setConsentReady] = useState(false);
 
   useEffect(() => {
@@ -75,7 +73,6 @@ const BehavoraScript = () => {
       data-consent-storage={consentConfig.storage}
       data-consent-key={consentConfig.key}
       data-consent-value={consentConfig.value}
-      data-track-url={trackUrl || undefined}
       strategy="afterInteractive"
     />
   );
