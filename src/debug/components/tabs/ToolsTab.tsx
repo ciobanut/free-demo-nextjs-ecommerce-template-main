@@ -2,24 +2,22 @@
 
 import React, { useEffect, useState } from 'react';
 
-const clearSession = () => {
-    sessionStorage.removeItem('jp_session_id');
-    localStorage.removeItem('jp_banner_impressions');
-};
-
-const clearUser = () => {
-    const cookieDomain = window.location.hostname.replace(/^www\./i, '');
-
-    document.cookie = [
-        'jp_user_id=',
-        'Path=/',
-        'Max-Age=0',
-        `Domain=${cookieDomain}`,
-        'SameSite=Lax',
-    ].join('; ');
-};
-
 const DEBUG_KEY = 'jp_debug';
+
+// The widget keeps the visitor ID in the jp_user_id cookie and copies it to
+// localStorage (jp_visitor_id), so clearing only the cookie restores the same visitor.
+const clearVisitor = () => {
+    for (const storage of [localStorage, sessionStorage]) {
+        Object.keys(storage)
+            .filter((key) => key.startsWith('jp_') && key !== DEBUG_KEY)
+            .forEach((key) => storage.removeItem(key));
+    }
+
+    const cookieDomain = window.location.hostname.replace(/^www\./i, '');
+    for (const name of ['jp_user_id', '_behavora_sid']) {
+        document.cookie = `${name}=; Path=/; Max-Age=0; Domain=${cookieDomain}; SameSite=Lax`;
+    }
+};
 
 const isDebugEnabled = () => {
     try {
@@ -50,8 +48,7 @@ const ToolsTab: React.FC = () => {
     };
 
     const handleClearAll = () => {
-        clearSession();
-        clearUser();
+        clearVisitor();
         setMessage('All data cleared');
         window.location.reload();
     };
