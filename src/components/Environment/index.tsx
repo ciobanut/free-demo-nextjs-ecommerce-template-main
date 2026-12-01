@@ -11,7 +11,6 @@ import {
   readStoredConsent,
   saveConsentConfig,
 } from "@/config/consent";
-import { getTrackUrl, saveTrackUrl } from "@/config/trackApi";
 
 const Environment = () => {
   const { currentEnvironment, setEnvironment } = useEnvironment();
@@ -37,13 +36,7 @@ const Environment = () => {
     sessionStorage: null,
   })
 
-  const [trackUrl, setTrackUrl] = useState('')
-  const [trackUrlInput, setTrackUrlInput] = useState('')
-
   useEffect(() => {
-    const savedTrackUrl = getTrackUrl()
-    setTrackUrl(savedTrackUrl)
-    setTrackUrlInput(savedTrackUrl)
     setIsLocalhost(
       window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     )
@@ -109,14 +102,6 @@ const Environment = () => {
     }
 
     saveConsentConfig({ storage: consentStorage, key, value })
-    window.location.reload()
-  }
-
-  const handleSaveTrackUrl = (e: React.FormEvent) => {
-    e.preventDefault()
-    const value = trackUrlInput.trim()
-    saveTrackUrl(value)
-    setTrackUrl(value)
     window.location.reload()
   }
 
@@ -349,48 +334,6 @@ const Environment = () => {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-
-          <div className="mt-7.5 w-full bg-white rounded-xl shadow-1">
-            <div className="py-5 px-4 sm:px-7.5 border-b border-gray-3">
-              <p className="font-medium text-xl text-dark">Track Endpoint</p>
-              <p className="text-xs text-dark-4 mt-1">
-                Sets <code>data-track-url</code> on the widget script, so events are sent to this exact URL.
-                Leave empty to use the widget default built from <code>data-api-url</code>.
-                Saving reloads the page so the script attribute updates.
-              </p>
-            </div>
-
-            <div className="p-4 sm:p-7.5">
-              <form onSubmit={handleSaveTrackUrl}>
-                <div className="w-full mb-5">
-                  <label htmlFor="trackUrl" className="block mb-2.5">
-                    Track URL
-                  </label>
-                  <input
-                    type="text"
-                    id="trackUrl"
-                    value={trackUrlInput}
-                    onChange={(e) => setTrackUrlInput(e.target.value)}
-                    placeholder={`${envConfig.apiBaseUrl}/api/v1/track`}
-                    className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="submit"
-                    className="inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark"
-                  >
-                    Save &amp; reload
-                  </button>
-                  <p className="text-xs text-dark-4">
-                    Active endpoint:{' '}
-                    <span className="font-mono">{trackUrl || `${envConfig.apiBaseUrl}/api/v1/track`}</span>
-                  </p>
-                </div>
-              </form>
             </div>
           </div>
 
