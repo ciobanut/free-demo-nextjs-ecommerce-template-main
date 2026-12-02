@@ -17,13 +17,23 @@ type CartItem = {
   };
 };
 
-const initialState: InitialState = {
-  items: [],
+export const CART_STORAGE_KEY = "cart";
+
+// sessionStorage: cart survives refresh but is cleared when the browser session ends
+const getInitialState = (): InitialState => {
+  if (typeof window === "undefined") return { items: [] };
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(CART_STORAGE_KEY) || "null");
+    if (Array.isArray(parsed)) return { items: parsed };
+  } catch {
+    // ignore
+  }
+  return { items: [] };
 };
 
 export const cart = createSlice({
   name: "cart",
-  initialState,
+  initialState: getInitialState(),
   reducers: {
     addItemToCart: (state, action: PayloadAction<CartItem>) => {
       const { id, title, price, quantity, discountedPrice, imgs } =
