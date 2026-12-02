@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 
 import quickViewReducer from "./features/quickView-slice";
-import cartReducer from "./features/cart-slice";
+import cartReducer, { CART_STORAGE_KEY } from "./features/cart-slice";
 import wishlistReducer from "./features/wishlist-slice";
 import productDetailsReducer from "./features/product-details";
 import debugReducer from "./features/debug-slice";
@@ -19,6 +19,20 @@ export const store = configureStore({
     recentlyViewedReducer,
   },
 });
+
+if (typeof window !== "undefined") {
+  let lastItems = store.getState().cartReducer.items;
+  store.subscribe(() => {
+    const { items } = store.getState().cartReducer;
+    if (items === lastItems) return;
+    lastItems = items;
+    try {
+      sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // ignore
+    }
+  });
+}
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
