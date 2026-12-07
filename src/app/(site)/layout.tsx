@@ -67,6 +67,7 @@ const BehavoraScript = () => {
       src={envConfig.scriptSrc}
       data-site-id={envConfig.siteId}
       data-api-url={envConfig.apiBaseUrl}
+      data-track-url={envConfig.trackUrl}
       data-ws-key={envConfig.wsKey}
       data-ws-host={envConfig.wsHost}
       data-ws-port={envConfig.wsPort}

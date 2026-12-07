@@ -24,32 +24,32 @@ The `.env` file is gitignored and never committed. Available variables are docum
 | `NEXT_PUBLIC_DEMO_BEHAVORA_PROD_*` | Production environment (API, script, site ID) |
 | `NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_*` | Local development overrides |
 
-The values are read in `src/config/environments.ts` via `process.env.DEMO_*`, with hardcoded fallbacks so the app works even without a `.env` file. Next.js replaces these at build time.
+The values are read in `src/config/environments.ts` via `process.env.NEXT_PUBLIC_DEMO_BEHAVORA_*`, with hardcoded fallbacks so the app works even without a `.env` file. Next.js replaces these at build time.
 
 ### Switching environments
 
-Visit `/env` in the browser to switch between Dev, Prod, and Local environments. The page reloads with the selected environment's widget script.
+Visit `/env` in the browser to switch between Dev, Prod, and Local environments. The page reloads with the selected environment's widget script. You can also open any page with `?env=dev|prod|local`. The choice is saved in `localStorage` (`behavora_env`), and the default is Prod.
 
-- **Local** is only visible when running on `localhost`.
+- **Local** is only visible when running on `localhost` or `127.0.0.1`.
 - The Local environment has a form to override site ID, API URL, script URL, and WebSocket settings. Changes are saved to `localStorage` and persist across reloads.
 
-### Track API version (v1 / v2)
+### Track endpoint
 
-The widget sends tracking events to `/api/v1/track` by default. To switch it to `/api/v2/track`, the integration script must carry the `data-track-api-version="v2"` attribute:
+The widget picks the track endpoint from the integration script:
 
 ```html
 <script
   src="https://cdn.behavora.com/widget/loader.js"
   data-site-id="site_..."
   data-api-url="https://app.behavora.com"
-  data-track-api-version="v2"
+  data-track-url="https://app.behavora.com/api/v2/track"
 ></script>
 ```
 
-- **Attribute present (`v2`)** — the widget uses `/api/v2/track`.
-- **Attribute missing** — the widget falls back to its default, `/api/v1/track`.
+- **`data-track-url` missing**: the widget uses `<data-api-url>/api/v2/track`.
+- **`data-track-url` set**: the widget sends events to that URL. The API version (`v1`/`v2`) comes from the URL path.
 
-On the `/env` page, the **Track API Version** card has a toggle that adds or removes this attribute. The choice is saved in `localStorage` (`behavora_track_api_version`), applies to every environment (Dev, Prod, Local), and the page reloads so the script tag is re-rendered. The debug panel logs track requests for both versions.
+Dev and Prod leave `data-track-url` unset. Only Local sets it (see [Track endpoint on localhost](#track-endpoint-on-localhost)). The debug panel logs track requests to `/api/v1/track`, `/api/v2/track` and the configured track URL.
 
 ### Adding a new environment
 
@@ -64,12 +64,13 @@ npm run dev
 
 The site runs on `http://localhost:3000`.
 
-> For local development, we need two additional projects running locally:
+> For local development, we need three additional projects running locally:
 >
-> - `https://github.com/zordecmax/journey-predictor-api` — backend API and WebSocket server
-> - `https://github.com/zordecmax/journey-predictor-client` — widget client
+> - `https://github.com/zordecmax/journey-predictor-api` (cloned as `behavora`): Laravel backend API and WebSocket server (Reverb)
+> - `https://github.com/zordecmax/behavora-track-service`: track endpoint `POST /api/v2/track`, in its own docker-compose container
+> - `https://github.com/zordecmax/journey-predictor-client`: widget client
 >
-> Both projects must be running and addressed on the correct ports.
+> All of them must be running and addressed on the correct ports.
 
 ### Connecting to a local backend
 
@@ -84,6 +85,24 @@ The site runs on `http://localhost:3000`.
 9. Check the console for any errors related to loading the widget script or connecting to the API/WebSocket.
 
 The default local config expects:
-- A backend API at `http://localhost:8082`
+- A backend API at `http://127.0.0.1:8082` (Laravel app, `docker compose up` in `behavora` with `docker-compose.yml`)
+- A track service at `http://127.0.0.1:8092/api/v2/track` (in `behavora-track-service`: `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build`)
 - The widget client at `http://localhost:5173` (Vite dev server for [journey-predictor-client](https://github.com/zordecmax/journey-predictor-client))
 - A WebSocket server at `ws://localhost:8080` (for real-time prediction updates)
+
+#### Track endpoint on localhost
+
+On dev and prod the widget builds the track URL from the API URL (`<apiBaseUrl>/api/v2/track`). Locally the track endpoint lives in a different container than the Laravel app, so it is on port **8092**, not 8082. The Local environment sets `trackUrl` in `src/config/environments.ts`, and the layout passes it to the widget as `data-track-url`.
+
+If your track service runs on another port (e.g. `TRACK_NODE_PORT` in `behavora-track-service/.env`), set:
+
+```bash
+NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_TRACK_URL=http://127.0.0.1:<port>/api/v2/track
+```
+
+and restart `npm run dev`.
+
+Notes:
+- Start the track service with `docker-compose.local.yml`. It joins the `behavora_default` network and uses the Laravel `redis` container, whose streams `track-consumer` reads. With plain `docker compose up`, `REDIS_HOST=127.0.0.1` points at the track container itself, `/health` reports `unavailable`, and every track request gets **503** (the widget logs "rate-limited, retrying 503").
+- `behavora/docker-compose.dev.yml` also binds port 8092 (`app_blue`). Locally use `behavora/docker-compose.yml` (app on 8082), or the two will clash.
+- CORS is open (`*`) on the track service, so no extra setup is needed for `localhost:3000`.

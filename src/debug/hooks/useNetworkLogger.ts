@@ -17,7 +17,7 @@ export const useNetworkLogger = () => {
             ?.split('=')[1] ?? null;
         dispatch(setVisitorId(visitorId));
 
-        const { apiBaseUrl } = getEnvironmentConfig(currentEnvironment);
+        const { apiBaseUrl, trackUrl } = getEnvironmentConfig(currentEnvironment);
         const originalFetch = window.fetch;
 
         window.fetch = async (...args) => {
@@ -35,7 +35,7 @@ export const useNetworkLogger = () => {
             }
 
             // Check if this is a track or predict request
-            const isTrackRequest = url.includes(`${apiBaseUrl}/api/v1/track`) || url.includes(`${apiBaseUrl}/api/v2/track`);
+            const isTrackRequest = url.includes(`${apiBaseUrl}/api/v1/track`) || url.includes(`${apiBaseUrl}/api/v2/track`) || (!!trackUrl && url.includes(trackUrl));
             const isPredictRequest = url.includes(`${apiBaseUrl}/api/v1/predict/`);
 
             if (isTrackRequest || isPredictRequest) {
