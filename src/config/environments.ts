@@ -4,6 +4,7 @@ export interface EnvironmentConfig {
     apiBaseUrl: string;
     scriptSrc: string;
     siteId: string;
+    trackUrl?: string;
     wsKey?: string;
     wsHost?: string;
     wsPort?: string;
@@ -27,6 +28,8 @@ export const ENVIRONMENTS: Record<Environment, EnvironmentConfig> = {
         apiBaseUrl: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_API_BASE_URL || 'http://127.0.0.1:8082',
         scriptSrc: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_SCRIPT_SRC || 'http://localhost:5173/dist/journey-predictor-widget.umd.js',
         siteId: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_SITE_ID,
+        // Locally the track service runs in its own container (behavora-track-service), not in the Laravel one
+        trackUrl: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_TRACK_URL || 'http://127.0.0.1:8092/api/v2/track',
         wsKey: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_WS_KEY,
         wsHost: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_WS_HOST || 'localhost',
         wsPort: process.env.NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_WS_PORT || '8080',

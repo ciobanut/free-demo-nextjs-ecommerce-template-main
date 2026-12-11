@@ -65,6 +65,7 @@ src/components/
 - `src/app/context/EnvironmentContext.tsx` — Toggle between dev/prod environments (persisted to localStorage, reloads on switch)
 - `src/components/Environment/index.tsx` — Simulate track requests to Behavora API with random visitor payloads
 - Layout loads a Behavora widget script based on the active environment config
+- Track endpoint: dev/prod leave `trackUrl` unset, so the widget uses `<apiBaseUrl>/api/v2/track`. Local sets `trackUrl` (default `http://127.0.0.1:8092/api/v2/track`, env `NEXT_PUBLIC_DEMO_BEHAVORA_LOCAL_TRACK_URL`) because the track service (`../behavora-track-service`) runs in a separate docker container from the Laravel app (`../behavora`, port 8082). It reaches the widget as `data-track-url` in `src/app/(site)/layout.tsx`, and `useNetworkLogger` also matches it. Do not hardcode the track port elsewhere; change it in `environments.ts`
 
 ### Debug Panel
 - `src/debug/` — Floating debug UI with network request logging, page metrics, and tabs (Overview, Predict Requests, Track Requests)
