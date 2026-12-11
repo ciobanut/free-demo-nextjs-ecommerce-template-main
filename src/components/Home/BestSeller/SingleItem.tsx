@@ -104,6 +104,7 @@ const SingleItem = ({ item }: { item: Product }) => {
               openModal();
             }}
             aria-label="button for quick view"
+            data-product-id={item.id}
             id="bestOne"
             className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-white hover:bg-blue"
           >
